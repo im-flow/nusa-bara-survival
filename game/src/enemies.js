@@ -4,10 +4,10 @@ import { WOLF_SPEED, WOLF_HP, WOLF_DAMAGE, WOLF_ATTACK_SECONDS, WOLF_FLEE_FIRE_R
 import { hurtPlayer, nearestFireDistance } from './player.js';
 import { isNight } from './world.js';
 
-export function createWolf(x, y) {
+export function createWolf(x, y, random) {
   return {
     x, y, hp: WOLF_HP, maxHp: WOLF_HP, dead: false,
-    attackTimer: 0, flash: 0, howled: false, wander: Math.random() * Math.PI * 2,
+    attackTimer: 0, flash: 0, howled: false, wander: (random ? random() : 0.5) * Math.PI * 2,
   };
 }
 
@@ -19,7 +19,7 @@ export function spawnNightPack(world, player, random) {
     const dist = 620 + random() * 260;
     const x = Math.max(120, Math.min(2280, player.x + Math.cos(angle) * dist));
     const y = Math.max(120, Math.min(1680, player.y + Math.sin(angle) * dist));
-    world.wolves.push(createWolf(x, y));
+    world.wolves.push(createWolf(x, y, random));
   }
   world.log.push(`Malam ${world.day}: ${count} serigala abu mengintai!`);
 }
@@ -41,7 +41,7 @@ export function updateWolves(world, player, dt, sounds) {
       tx = wolf.x + Math.cos(wolf.wander) * 40;
       ty = wolf.y + Math.sin(wolf.wander) * 40;
       speed = WOLF_SPEED * 0.35;
-      wolf.wander += (Math.random() - 0.5) * dt * 2;
+      wolf.wander += (world.random() - 0.5) * dt * 2;
     } else if (scared) {
       tx = wolf.x + (wolf.x - player.x);
       ty = wolf.y + (wolf.y - player.y);

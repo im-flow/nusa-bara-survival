@@ -25,6 +25,19 @@ export function createInventory() {
   return { wood: 0, stone: 0, fiber: 0, berry: 4, fish: 0, cookedFish: 0, ember: 0, pelt: 0, bandage: 0 };
 }
 
+// Cumulative gathering totals, for the objectives checklist. Call once per
+// frame (live play) or once per autopilot step (screenshot scenes): positive
+// inventory deltas are what the player actually gathered.
+export function trackTotals(game) {
+  const inv = game.inventory;
+  const prev = game.prevInventory;
+  for (const key of ['wood', 'stone', 'fiber']) {
+    const gained = inv[key] - prev[key];
+    if (gained > 0) game.stats[`${key}Total`] += gained;
+    prev[key] = inv[key];
+  }
+}
+
 // Move with WASD/arrows, dodge with Space. Returns nothing; mutates player.
 export function updatePlayerMovement(player, input, dt) {
   if (player.dodgeTimer > 0) {

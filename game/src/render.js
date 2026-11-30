@@ -138,14 +138,18 @@ export function drawWorld(ctx, game, camera) {
     ctx.stroke();
   }
   ctx.restore();
-  // Day/night light overlay.
+  // Day/night light overlay. The darkness is painted on an offscreen canvas
+  // and the light holes are punched out of THAT layer only — punching holes
+  // in the main canvas would erase the world underneath.
   const darkness = phase.name === 'night' ? 0.62 : phase.name === 'dusk' ? 0.38 : phase.name === 'dawn' ? 0.12 : 0;
   if (darkness > 0) {
-    ctx.fillStyle = `rgba(8,12,40,${darkness})`;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    // Cut light holes around fires, the torch and the player.
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
+    const lightLayer = getLightLayer();
+    const lctx = lightLayer.getContext('2d');
+    lctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    lctx.globalCompositeOperation = 'source-over';
+    lctx.fillStyle = `rgba(8,12,40,${darkness})`;
+    lctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    lctx.globalCompositeOperation = 'destination-out';
     const lights = [];
     for (const b of world.buildings) {
       if (b.kind === 'campfire') lights.push([b.x - camera.x, b.y - camera.y, 230]);
@@ -154,15 +158,15 @@ export function drawWorld(ctx, game, camera) {
     if (player.hasTorch) lights.push([player.x - camera.x, player.y - camera.y, 170]);
     lights.push([player.x - camera.x, player.y - camera.y, 110]);
     for (const [lx, ly, lr] of lights) {
-      const grad = ctx.createRadialGradient(lx, ly, 10, lx, ly, lr);
+      const grad = lctx.createRadialGradient(lx, ly, 10, lx, ly, lr);
       grad.addColorStop(0, 'rgba(0,0,0,1)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
-      ctx.fill();
+      lctx.fillStyle = grad;
+      lctx.beginPath();
+      lctx.arc(lx, ly, lr, 0, Math.PI * 2);
+      lctx.fill();
     }
-    ctx.restore();
+    ctx.drawImage(lightLayer, 0, 0);
     // Warm fire glow on top.
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -181,6 +185,16 @@ export function drawWorld(ctx, game, camera) {
   }
   // Sun / moon in the sky corner.
   drawSkyBody(ctx, phase);
+}
+
+let lightLayerCanvas = null;
+function getLightLayer() {
+  if (!lightLayerCanvas) {
+    lightLayerCanvas = document.createElement('canvas');
+    lightLayerCanvas.width = VIEW_W;
+    lightLayerCanvas.height = VIEW_H;
+  }
+  return lightLayerCanvas;
 }
 
 function drawNode(ctx, node, time) {

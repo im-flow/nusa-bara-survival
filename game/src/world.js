@@ -47,6 +47,7 @@ export function createWorld(seed) {
   }
   return {
     seed,
+    random,
     nodes,
     buildings: [],
     wolves: [],
@@ -134,12 +135,12 @@ export function addFloat(world, x, y, text, color) {
 
 export function burst(world, x, y, color, count, speed) {
   for (let i = 0; i < count; i += 1) {
-    const angle = Math.random() * Math.PI * 2;
-    const v = speed * (0.4 + Math.random() * 0.6);
+    const angle = world.random() * Math.PI * 2;
+    const v = speed * (0.4 + world.random() * 0.6);
     world.particles.push({
       x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - 40,
-      gravity: 260, life: 0.5 + Math.random() * 0.5, color,
-      size: 2 + Math.random() * 3,
+      gravity: 260, life: 0.5 + world.random() * 0.5, color,
+      size: 2 + world.random() * 3,
     });
   }
 }

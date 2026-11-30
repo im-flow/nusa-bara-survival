@@ -11,7 +11,7 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, DOSSIER_MAX_BYTES, DossierError, GAME_PATH_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+import { buildDossier, DossierError, GAME_PATH_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -51,8 +51,6 @@ try {
 // breaks. Reads only directory listings and each screenshot's first 8 bytes.
 function refusalReport(dir: string, caps: DossierCaps, first: DossierError): string[] {
   const found: string[] = [`dossier: ${first.message}`];
-  const n = (v: number): number => v;
-  void n;
   const fmt = (v: number): string => v.toLocaleString('en-US');
   const gameDir = join(dir, 'game');
   const shotsDir = join(dir, 'screenshots');
@@ -86,13 +84,5 @@ function refusalReport(dir: string, caps: DossierCaps, first: DossierError): str
   if (bytes > (caps.game_max_bytes ?? Infinity)) {
     found.push(`dossier cap: game/ holds ${fmt(bytes)} bytes (max ${fmt(caps.game_max_bytes ?? 0)})`);
   }
-  if (existsSync(shotsDir)) {
-    for (const e of readdirSync(shotsDir, { withFileTypes: true })) {
-      if (!e.isFile()) continue;
-      const st = lstatSync(join(shotsDir, e.name));
-      if (st.size > 262144) found.push(`dossier cap: screenshots/${e.name} is ${fmt(st.size)} bytes (max 262,144)`);
-    }
-  }
-  void DOSSIER_MAX_BYTES;
   return found;
 }

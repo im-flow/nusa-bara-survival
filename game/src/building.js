@@ -38,7 +38,7 @@ export function updateBuildings(world, player, dt, sounds) {
         if (wolf.dead) continue;
         if (Math.hypot(wolf.x - b.x, wolf.y - b.y) < 34) {
           wolf.hp -= 12 * dt;
-          if (Math.random() < dt * 6) burst(world, wolf.x, wolf.y, '#c9a06a', 4, 90);
+          if (world.random() < dt * 6) burst(world, wolf.x, wolf.y, '#c9a06a', 4, 90);
           if (wolf.hp <= 0) {
             wolf.dead = true;
             player.kills += 1;

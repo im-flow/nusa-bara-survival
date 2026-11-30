@@ -3,7 +3,7 @@
 // island always has something to gather, build, or run from.
 import { VIEW_W, VIEW_H, WORLD_W, WORLD_H, WIN_DAY, HOTBAR_ITEMS, CYCLE_SECONDS } from './config.js';
 import { createWorld, updateWorld, dayPhase, isNight } from './world.js';
-import { createPlayer, createInventory, updatePlayerMovement, updatePlayerStats, playerSwing, updateFishing, eatBerry, eatCookedFish, eatRawFish, useBandage, nearestFireDistance } from './player.js';
+import { createPlayer, createInventory, trackTotals, updatePlayerMovement, updatePlayerStats, playerSwing, updateFishing, eatBerry, eatCookedFish, eatRawFish, useBandage, nearestFireDistance } from './player.js';
 import { spawnNightPack, updateWolves } from './enemies.js';
 import { RECIPES, canCraft, craft, recipeById } from './crafting.js';
 import { placeBuilding, updateBuildings, collideWalls } from './building.js';
@@ -47,16 +47,6 @@ function computeObjectives(game) {
     { text: 'Bangun Shelter', done: hasShelter },
     { text: `Bertahan sampai Hari ${WIN_DAY + 1}`, done: world.day > WIN_DAY },
   ];
-}
-
-function trackTotals(game) {
-  const inv = game.inventory;
-  const prev = game.prevInventory;
-  for (const key of ['wood', 'stone', 'fiber']) {
-    const gained = inv[key] - prev[key];
-    if (gained > 0) game.stats[`${key}Total`] += gained;
-    prev[key] = inv[key];
-  }
 }
 
 function updateCamera(game) {
@@ -204,6 +194,7 @@ export function startGame() {
     // render exactly one frame. No loop, no timers — same seed, same pixels.
     stageShot(shot, game);
     game.objectives = computeObjectives(game);
+    game.score = (game.world.day - 1) * 100 + game.player.gathered * 2 + game.player.kills * 15 + game.player.built * 20;
     updateCamera(game);
     drawGame(ctx, game);
     document.title = `Nusa Bara — shot ${shot}`;
